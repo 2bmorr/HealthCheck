@@ -1,0 +1,23 @@
+PROTOCOL
+	HTTP
+	HTTPS
+	TCP
+	UDP
+PORTS
+	Integer value 1 - 62555
+SERVERS
+	either comma separated list or array as blob
+DOMAIN
+	String
+URI
+	String
+METHOD
+	GET
+	POST
+	PUT
+NAME
+	String
+MSG
+	String
+VALIDATION
+	String

@@ -1,0 +1,10 @@
+alter TABLE APP_TEST add column ACTIVE_TIME int default 0600;
+alter TABLE APP_TEST add column DISABLE_TIME int default 0000;
+alter TABLE APP_TEST add column USE_SLA boolean default false;
+alter table APP_TEST add column PROXY_ADDR varchar(1000);
+INSERT INTO misc_data (DATA_NAME, DATA_VALUE, DATA_TYPE, NOTE) values ('truststore.password', 'allgoodthings', 'text', 'password for generated java truststore');
+INSERT INTO misc_data (DATA_NAME, DATA_VALUE, DATA_TYPE, NOTE) values ('truststore.path', 'E:\AppMD\truststore\.truststore', 'text', 'path to the generated truststore');
+INSERT INTO misc_data (DATA_NAME, DATA_VALUE, DATA_TYPE, NOTE) values ('AppMD.FileUpload.Path', 'E:\AppMD\upload\', 'text', 'path to upload files to');
+update version set endDate = date('now');
+insert into version (version, startDate) values ('3.0', date('now'));
+delete from version where enddate is not null;
