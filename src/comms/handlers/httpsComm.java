@@ -17,6 +17,7 @@ import org.apache.log4j.Logger;
 import Resources.gZip;
 import Utils.Decrypt;
 import Utils.InstallCert;
+import body.Application;
 import body.MyCert;
 import body.TestCase;
 import comms.SSLUtilities;
@@ -32,13 +33,14 @@ public class httpsComm {
 	private boolean gzip;
 	private boolean authenticate = false;
 	TestCase parent;
+	Application a;
 
 	private String cType = "text/xml";
 	private int SSLDaysNotice = 30;
 	
 	int timeout = 60;
 
-	public httpsComm(String testName, String url, String msg, int timeout, String cType, boolean gzip, boolean usePxy, TestCase parent) {
+	public httpsComm(String testName, String url, String msg, int timeout, String cType, boolean gzip, boolean usePxy, TestCase parent, Application a) {
 	/*
 	 * @PARAMS
 	 * url - The connection url
@@ -49,6 +51,7 @@ public class httpsComm {
 
 	 */
 		this.parent = parent;
+		this.a = a;
 		this.testName = testName;
 		this.url = url;		
 		this.gzip=gzip;
@@ -84,6 +87,10 @@ public class httpsComm {
 		cx = (HttpsURLConnection)obj.openConnection();
 		cx.setConnectTimeout(timeout*1000);
 		cx.setReadTimeout(timeout*1000);
+		cx.setRequestProperty("Content-Type", cType);
+		if(null != a.get("ACCEPT") && ((String)a.get("ACCEPT")).length()>0) {
+			cx.setRequestProperty("Accept", (String)a.get("ACCEPT"));
+		}
 		
 		// check if we need to pass in a username/password
 		if (authenticate){

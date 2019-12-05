@@ -331,4 +331,77 @@ public class Query {
 		c.close();
 		return rtn1.toArray(new String[rtn1.size()]);
 	}
+
+	public static String[] getOnCallTeams() throws SQLException {
+		// TODO Auto-generated method stub
+		return new String[] {"POS System Administration", "POS 3rd Level Triage", "SAP Triage"};
+	}
+	
+	public static ArrayList<HashMap<String, String>> getOnCallSchedule(String team) throws SQLException {
+		String sql = "select p.f_name || p.l_name, p.phone_1, p.phone_2, p.email, s.role "
+				+ "from on_call_schedule s join people p on s.person_id = p.id " 
+				+ "where s.start_date < date(now, 'YYYYMMDD') and s.end_date > date(now, 'YYYYMMDD') "
+				+ "and s.start_time < date(now, 'HHMM') and s.end_time > date(now, 'HHMM') "
+				+ "and p.team = '"+team+"'";
+		ArrayList<HashMap<String, String>> rtn = new ArrayList<HashMap<String, String>>();
+		Connection c = Connect.getConnection();
+		Statement stmt;
+		try {
+			stmt = c.createStatement();
+			ResultSet rs = stmt.executeQuery(sql);
+			while (rs.next()){
+				HashMap<String, String> row = new HashMap<String, String>();
+				String[] head = new String[] {"Name", "Phone 1" , "Phone 2", "E-Mail", "Role"};
+				for (int i=0;i<head.length;i++) {
+					row.put(head[i], rs.getString(i+1));
+				}
+				rtn.add(row);
+			}
+			rs.close();
+			stmt.close();
+			c.close();
+			return rtn;
+		} catch (SQLException sqle) {
+			log.error("SQL Exception getting schedule: " + sqle.getMessage());
+			log.error("Returning empty result");
+			return rtn;
+		}
+/*		rtn.add(new HashMap<String, String>());
+		rtn.add(new HashMap<String, String>());
+		rtn.add(new HashMap<String, String>());
+		rtn.get(0).put("Name", "Brian Morrison");
+		rtn.get(0).put("Phone 1", "5135468099");
+		rtn.get(0).put("Phone 2", "5137044448");
+		rtn.get(0).put("Email", "bmorriso@luxotticaretail.com");
+		rtn.get(0).put("Role", "Primary");
+		rtn.get(1).put("Name", "Brain Morrison");
+		rtn.get(1).put("Phone 1", "5135468099");
+		rtn.get(1).put("Phone 2", "5137044448");
+		rtn.get(1).put("Email", "bmorriso@luxotticaretail.com");
+		rtn.get(1).put("Role", "Backup");
+		rtn.get(2).put("Name", "Brianna Morrison");
+		rtn.get(2).put("Phone 1", "5135468099");
+		rtn.get(2).put("Phone 2", "5137044448");
+		rtn.get(2).put("Role", "Manager");
+		rtn.get(2).put("Email", "bmorriso@luxotticaretail.com");
+		
+		return rtn;*/
+	}
+
+	public static String[] getTeams() throws SQLException {
+		String sql = "select distinct(team) from people";
+		Connection c = Connect.getConnection();
+		Statement stmt = c.createStatement();
+		ResultSet rs = stmt.executeQuery(sql);
+		ArrayList<String> rtn1 = new ArrayList<String>();
+		while (rs.next()){
+			rtn1.add(rs.getString(1));
+		}
+		// for testing until data is actually added
+		rtn1.add("POS Administration");
+		rs.close();
+		stmt.close();
+		c.close();
+		return rtn1.toArray(new String[rtn1.size()]);
+	}
 }

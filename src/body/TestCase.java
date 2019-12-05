@@ -244,7 +244,7 @@ public class TestCase implements Runnable{
 	}
 	private void httpsTest(String vip) {
 		String result = null;
-		httpsComm htc = new httpsComm(a.toString(), vip+"/"+a.get("URI"), (String)a.get("MSG"),timeout, (String)a.get("CONTENT-TYPE"), gzip, usePxy, this);
+		httpsComm htc = new httpsComm(a.toString(), vip+"/"+a.get("URI"), (String)a.get("MSG"),timeout, (String)a.get("CONTENT-TYPE"), gzip, usePxy, this, a);
 		if (a.get("USER") != null && ((String)a.get("USER")).length()>0){
 			htc.setCredentials((String)a.get("USER"), (String)a.get("PWD"));
 		}
@@ -540,7 +540,7 @@ public class TestCase implements Runnable{
 		for (int i = 0; i<servers.length; i++){
 			String server = servers[i]+(String)a.get("DOMAIN");
 			for (int x = 0; x<ports.length; x++){
-				httpsComm htc = new httpsComm(a.toString(), "https://"+server+":"+ports[x]+"/"+a.get("URI"), (String)a.get("MSG"),timeout, (String)a.get("CONTENT-TYPE"), gzip, usePxy, this);
+				httpsComm htc = new httpsComm(a.toString(), "https://"+server+":"+ports[x]+"/"+a.get("URI"), (String)a.get("MSG"),timeout, (String)a.get("CONTENT-TYPE"), gzip, usePxy, this, a);
 				if (a.get("USER") != null && ((String)a.get("USER")).length()>0){
 					htc.setCredentials((String)a.get("USER"), (String)a.get("PWD"));
 				}

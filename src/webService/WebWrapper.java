@@ -31,6 +31,8 @@ public class WebWrapper implements Runnable{
 		handler.addServlet(Startup.class, "/startup.do");
 		handler.addServlet(LoginServlet.class, "/login.do");
 		handler.addServlet(AdminServlet.class, "/admin.do");
+		handler.addServlet(ViewOnCallSchedule.class, "/viewSchedule.do");
+		handler.addServlet(EditOnCallSchedule.class, "/editSchedule.do");
 		handler.addServlet(SettingsServlet.class,  "/settings.do");
 		handler.addServlet(SelectiveServlet.class, "/selective.do");
 		handler.addServlet(HistoryServlet.class, "/history.do");

@@ -54,13 +54,13 @@ public class AdminServlet extends HttpServlet{
 					// TODO Auto-generated catch block
 					e.printStackTrace();
 				}
-	        	response.getWriter().println("<b>Select test group:</b> <select id=\"list\" onchange=\"loadList()\">");
+	        	response.getWriter().println("<b>Select test group:</b> <select id=\"list\" onchange=\"loadList('list')\">");
 	        	response.getWriter().println("<option value=\"ALL\"> </option>");
-	        	for (int i=0;i<groups.length;i++){
-	        		if (request.getParameter("list")!=null && request.getParameter("list").equals(groups[i])){
-	        			response.getWriter().println("<option value=\""+groups[i]+"\" selected>"+groups[i]+"</option>");
+	        	for (String group : groups){
+	        		if (request.getParameter("list")!=null && request.getParameter("list").equals(group)){
+	        			response.getWriter().println("<option value=\""+group+"\" selected>"+group+"</option>");
 	        		} else {
-	        			response.getWriter().println("<option value=\""+groups[i]+"\">"+groups[i]+"</option>");
+	        			response.getWriter().println("<option value=\""+group+"\">"+group+"</option>");
 	        		}
 	        	}
 	        	response.getWriter().println("</select>");
@@ -165,7 +165,8 @@ public class AdminServlet extends HttpServlet{
 	    				String selected = (String)app.get(fields[i]);
 	    				//System.out.println("selected = " + selected);
 	    				selected = selected.replaceAll("\\s","");
-	    				String[] options = System.getProperty("test.admin.protocol_list").split("\\|");
+	    				String opts=" |"+System.getProperty("test.admin.protocol_list");
+	    				String[] options = opts.split("\\|");
 	    				response.getWriter().println("<tr><td>"+fields[i]+":</td><td><select name=\""+fields[i]+"\" form=\"testform\">");
 	    				for(int x=0;x<options.length;x++){
 	    					log.debug("Option = " + options[x]);

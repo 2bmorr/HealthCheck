@@ -16,7 +16,17 @@ public class Application {
 	private static HashMap<String, String> fieldMap1 = new HashMap<String, String>();
 	private static HashMap<String, String> fieldMap2 = new HashMap<String, String>();
 	private static HashMap<String, String> fieldTypes = new HashMap<String, String>();
-	String[] keyArray = {"ID","NAME","ENABLED","PROTOCOL","METHOD","TIMEOUT","SERVERS","PORTS","DOMAIN","URI","USER","PWD","MSG","GZIP","USE-PROXY","PROXY-ADDRESS","CONTENT-TYPE","VIP","VALIDATION","EMAIL", "WARN","NOTES", "SLA-START", "SLA-END", "ENABLE-SLA" };
+	String[] keyArray = {"ID","NAME","ENABLED","PROTOCOL","METHOD","TIMEOUT","SERVERS","PORTS","DOMAIN","URI","USER","PWD","MSG","GZIP","USE-PROXY","PROXY-ADDRESS","CONTENT-TYPE","ACCEPT","VIP","VALIDATION","EMAIL", "WARN","NOTES", "SLA-START", "SLA-END", "ENABLE-SLA" };
+	String[] httpKeyArray = {};
+	String[] httpsKeyArray = {};
+	String[] TCPKeyArray = {};
+	String[] UDPKeyArray = {};
+	String[] OracleKeyArray = {};
+	String[] LDAPKeyArray = {};
+	String[] LDAPSKeyArray = {};
+	String[] HTTPProxyKeyArray = {};
+	String[] HTTPSProxyKeyArray = {};
+	
 	/*
 	 * 	TEST_ID INTEGER AUTO_INCREMENT not null primary key, 
 	TEST_NAME varchar(50), 
@@ -58,6 +68,7 @@ public class Application {
 		fieldMap1.put("PWD", "PWD");
 		fieldMap1.put("USER", "USER");
 		fieldMap1.put("CONTENT-TYPE", "CONTENTTYPE");
+		fieldMap1.put("ACCEPT", "ACCEPT");
 		fieldMap1.put("VIP", "TEST_VIP");
 		fieldMap1.put("NOTES", "TEST_NOTES");
 		fieldMap1.put("WARN", "TEST_SEND_WARN");
@@ -85,6 +96,7 @@ public class Application {
 		fieldMap2.put("PWD", "PWD");
 		fieldMap2.put("USER", "USER");
 		fieldMap2.put("CONTENTTYPE", "CONTENT-TYPE");
+		fieldMap2.put("ACCEPT", "ACCEPT");
 		fieldMap2.put("TEST_VIP", "VIP");
 		fieldMap2.put("TEST_NOTES", "NOTES");
 		fieldMap2.put("TEST_SEND_WARN", "WARN");
@@ -113,6 +125,7 @@ public class Application {
 		fieldTypes.put("USER", "text");
 		fieldTypes.put("PWD", "password");
 		fieldTypes.put("CONTENT-TYPE", "text");
+		fieldTypes.put("ACCEPT", "text");
 		fieldTypes.put("VIP", "text");
 		fieldTypes.put("NOTES", "textarea");
 		fieldTypes.put("WARN", "checkbox");
@@ -133,7 +146,17 @@ public class Application {
 	public Object get(String key){
 		return props.get(key);
 	}
-	public String[] getKeyArray(){
+	
+	public String[] getKeyArray() {
+		return new String[] {"NAME","ENABLED","PROTOCOL"};
+	}
+	public String[] getKeyArray(String protocol){
+		String Protocol = (String)props.get("PROTOCOL");
+		switch(Protocol) {
+			case "HTTP":
+				return httpKeyArray;
+		}
+
 		return keyArray;
 	}
 	public String getFieldType(String field){
