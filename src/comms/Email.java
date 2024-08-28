@@ -16,7 +16,7 @@ public class Email {
 	String body = "";
 	//String host = "mail.luxotticaretail.com";
 	
-	public Email(String test, HashMap<String, String> rtn) {
+	public Email(String test, HashMap<String, String> rtn, String notes) {
 		subject = "Test Failed: " + test;
 		String[] urls = new String[rtn.size()];
     	urls=rtn.keySet().toArray(urls);
@@ -46,6 +46,7 @@ public class Email {
     				addLine("<TD><a href=\"javascript:void(0);\" onClick=\"return details();\")>click for details</a></FONT></TD></h2>");
     			}
     		} 
+    		
     		addLine("</TR>");
    
 /*    		if (rtn.get(urls[i])=="PASSED"){
@@ -54,9 +55,10 @@ public class Email {
     		addLine("<TR><h2>");
     		addLine("<TD><a href=\""+urls[i]+"\">" + urls[i] + "</a></TD><TD> <FONT COLOR=\""+fontcolor+"\">" + rtn.get(urls[i]) + "</FONT></TD></h2></TR>");*/
     	}	
+    	
     	addLine("</TABLE><BR />");
     	String proto = "";
-
+    	addLine("<b>Test Notes:  </b>"+notes+" <br>");
     	addLine("Powered by AppMD at http://" +System.getProperty("APP_MD_HOST")+":8080/HealthCheck/hc.do");
 	}
 

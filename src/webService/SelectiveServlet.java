@@ -46,7 +46,7 @@ public class SelectiveServlet extends HttpServlet{
 				// TODO Auto-generated catch block
 				e.printStackTrace();
 			}
-        	response.getWriter().println("<b>Select test group:</b> <select id=\"list\" onchange=\"loadList()\">");
+        	response.getWriter().println("<b>Select test group:</b> <select id=\"list\" onchange=\"loadList('list')\">");
         	response.getWriter().println("<option value=\"ALL\"> </option>");
         	for (int i=0;i<groups.length;i++){
         		if (request.getParameter("group")!=null && request.getParameter("list").equals(groups[i])){

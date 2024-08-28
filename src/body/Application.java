@@ -148,7 +148,8 @@ public class Application {
 	}
 	
 	public String[] getKeyArray() {
-		return new String[] {"NAME","ENABLED","PROTOCOL"};
+		return keyArray;
+				//new String[] {"NAME","ENABLED","PROTOCOL"};
 	}
 	public String[] getKeyArray(String protocol){
 		String Protocol = (String)props.get("PROTOCOL");

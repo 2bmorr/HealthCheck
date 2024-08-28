@@ -9,6 +9,8 @@ import org.apache.log4j.Logger;
 import Resources.WriteHistory;
 import Utils.SLATools;
 import comms.Email;
+import comms.handlers.LDAPComm;
+import comms.handlers.LDAPSComm;
 import comms.handlers.TCPComm;
 import comms.handlers.UDPComm;
 import comms.handlers.httpComm;
@@ -20,6 +22,7 @@ public class TestCase implements Runnable{
 	String[] ports;
 	String[] servers;
 	Application a;
+	String notes;
 	int pass = 0;
 	int fail = 0;
 	int warn = 0;
@@ -72,9 +75,9 @@ public class TestCase implements Runnable{
 	public void runTest(){
 		//Test building vars
 		//System.out.println("Running test for " + a.toString());
-		
 		this.rtn = new HashMap<String, String>();
 		try {
+			this.notes = (String) a.get("NOTES");
 			servers = (String[])a.get("SERVERS");
 			ports = (String[])a.get("PORTS");
 			
@@ -161,8 +164,73 @@ public class TestCase implements Runnable{
 		if (cl!=null) cl.countDown();
 	}
 	private void LDAPSTest() {
-		// TODO Auto-generated method stub
-		
+		for (int i = 0; i<servers.length; i++){
+			String server = servers[i]+(String)a.get("DOMAIN");
+			for (int x = 0; x<ports.length; x++){
+				LDAPSComm ldaps = new LDAPSComm(a.toString(), "ldaps://"+server+":"+ports[x]+"/"+a.get("URI"), timeout, this);
+				if (a.get("USER") != null && ((String)a.get("USER")).length()>0){
+					ldaps.setCredentials((String)a.get("USER"), (String)a.get("PWD"));
+				}
+				String result = "";
+				if (((String)a.get("METHOD")).equals("GET")){
+					try {
+						result = ldaps.get();
+						
+						if (result.contains((String)a.get("VALIDATION"))){
+							rtn.put("ldaps://"+server+":"+ports[x]+"/"+a.get("URI"), "PASSED");
+							pass++;
+						} else if(result.startsWith("WARNING")){
+							rtn.put("ldaps://"+server+":"+ports[x]+"/"+a.get("URI"), result);
+							warn++;
+							pass++;
+						} else {
+							rtn.put("ldaps://"+server+":"+ports[x]+"/"+a.get("URI"), "FAILED; Invalid Response%"+result);
+							fail++;
+							continue;
+						}
+					} catch (Exception e) {
+						rtn.put("ldaps://"+server+":"+ports[x]+"/"+a.get("URI"), "FAILED;"+e.toString()+": "+e.getMessage());
+						fail++;
+						log.error("ldaps://"+server+":"+ports[x]+"/"+a.get("URI") + " Failed.", e);
+						continue;
+					} 
+				} 
+			}
+		}
+		if (fail == 0 && warn == 0){
+			rtn.put("RESULT", "PASSED");
+			return;
+		} else if (fail == 0 && warn>0){
+			rtn.put("RESULT", "WARNING");
+			if (email){
+				if (a.get("WARN") != null && Boolean.parseBoolean((String)a.get("WARN"))){
+					String dest = (String)a.get("EMAIL");
+					if (dest == null || dest.length()<4){
+						dest = System.getProperty("alert.default.email");
+					} else if (System.getProperty("alert.default.always").equals("true")) {
+						dest = dest + "," + System.getProperty("alert.default.email");
+					}
+					Email e = new Email(a.toString(), rtn, notes);
+					e.setDestination(dest);
+					e.send();
+				}
+			}
+			return;
+		} else {
+			rtn.put("RESULT", "FAILED");
+			if (email){
+				String dest = (String)a.get("EMAIL");
+				if (dest == null || dest.length()<4){
+					dest = System.getProperty("alert.default.email");
+				} else if (System.getProperty("alert.default.always").equals("true")) {
+					dest = dest + "," + System.getProperty("alert.default.email");
+				}
+				Email e = new Email(a.toString(), rtn, notes);
+				e.setDestination(dest);
+				e.send();
+			}
+			return;
+		}
 	}
 	private void httpProxyTest() {
 		for (int i = 0; i<servers.length; i++){
@@ -204,7 +272,7 @@ public class TestCase implements Runnable{
 					} else if (System.getProperty("alert.default.always").equals("true")) {
 						dest = dest + "," + System.getProperty("alert.default.email");
 					}
-					Email e = new Email(a.toString(), rtn);
+					Email e = new Email(a.toString(), rtn, notes);
 					e.setDestination(dest);
 					e.send();
 				}
@@ -219,7 +287,7 @@ public class TestCase implements Runnable{
 				} else if (System.getProperty("alert.default.always").equals("true")) {
 					dest = dest + "," + System.getProperty("alert.default.email");
 				}
-				Email e = new Email(a.toString(), rtn);
+				Email e = new Email(a.toString(), rtn, notes);
 				e.setDestination(dest);
 				e.send();
 			}
@@ -231,7 +299,73 @@ public class TestCase implements Runnable{
 		
 	}
 	private void LDAPTest() {
-		// TODO Auto-generated method stub
+		for (int i = 0; i<servers.length; i++){
+			String server = servers[i]+(String)a.get("DOMAIN");
+			for (int x = 0; x<ports.length; x++){
+				LDAPComm ldap = new LDAPComm(a.toString(), "ldap://"+server+":"+ports[x]+"/"+a.get("URI"), timeout, this);
+				if (a.get("USER") != null && ((String)a.get("USER")).length()>0){
+					ldap.setCredentials((String)a.get("USER"), (String)a.get("PWD"));
+				}
+				String result = "";
+				if (((String)a.get("METHOD")).equals("GET")){
+					try {
+						result = ldap.get();
+						
+						if (result.contains((String)a.get("VALIDATION"))){
+							rtn.put("ldap://"+server+":"+ports[x]+"/"+a.get("URI"), "PASSED");
+							pass++;
+						} else if(result.startsWith("WARNING")){
+							rtn.put("ldap://"+server+":"+ports[x]+"/"+a.get("URI"), result);
+							warn++;
+							pass++;
+						} else {
+							rtn.put("ldap://"+server+":"+ports[x]+"/"+a.get("URI"), "FAILED; Invalid Response%"+result);
+							fail++;
+							continue;
+						}
+					} catch (Exception e) {
+						rtn.put("ldap://"+server+":"+ports[x]+"/"+a.get("URI"), "FAILED;"+e.toString()+": "+e.getMessage());
+						fail++;
+						log.error("ldap://"+server+":"+ports[x]+"/"+a.get("URI") + " Failed.", e);
+						continue;
+					} 
+				} 
+			}
+		}
+		if (fail == 0 && warn == 0){
+			rtn.put("RESULT", "PASSED");
+			return;
+		} else if (fail == 0 && warn>0){
+			rtn.put("RESULT", "WARNING");
+			if (email){
+				if (a.get("WARN") != null && Boolean.parseBoolean((String)a.get("WARN"))){
+					String dest = (String)a.get("EMAIL");
+					if (dest == null || dest.length()<4){
+						dest = System.getProperty("alert.default.email");
+					} else if (System.getProperty("alert.default.always").equals("true")) {
+						dest = dest + "," + System.getProperty("alert.default.email");
+					}
+					Email e = new Email(a.toString(), rtn, notes);
+					e.setDestination(dest);
+					e.send();
+				}
+			}
+			return;
+		} else {
+			rtn.put("RESULT", "FAILED");
+			if (email){
+				String dest = (String)a.get("EMAIL");
+				if (dest == null || dest.length()<4){
+					dest = System.getProperty("alert.default.email");
+				} else if (System.getProperty("alert.default.always").equals("true")) {
+					dest = dest + "," + System.getProperty("alert.default.email");
+				}
+				Email e = new Email(a.toString(), rtn, notes);
+				e.setDestination(dest);
+				e.send();
+			}
+			return;
+		}
 		
 	}
 	private void LDAPSTest(String vip) {
@@ -404,7 +538,7 @@ public class TestCase implements Runnable{
 				} else if (System.getProperty("alert.default.always").equals("true")) {
 					dest = dest + "," + System.getProperty("alert.default.email");
 				}
-				Email e = new Email(a.toString(), rtn);
+				Email e = new Email(a.toString(), rtn, notes);
 				e.setDestination(dest);
 				e.send();
 			}
@@ -448,7 +582,7 @@ public class TestCase implements Runnable{
 				} else if (System.getProperty("alert.default.always").equals("true")) {
 					dest = dest + "," + System.getProperty("alert.default.email");
 				}
-				Email e = new Email(a.toString(), rtn);
+				Email e = new Email(a.toString(), rtn, notes);
 				e.setDestination(dest);
 				e.send();
 			}
@@ -514,7 +648,7 @@ public class TestCase implements Runnable{
 					} else if (System.getProperty("alert.default.always").equals("true")) {
 						dest = dest + "," + System.getProperty("alert.default.email");
 					}
-					Email e = new Email(a.toString(), rtn);
+					Email e = new Email(a.toString(), rtn, notes);
 					e.setDestination(dest);
 					e.send();
 				}
@@ -529,7 +663,7 @@ public class TestCase implements Runnable{
 				} else if (System.getProperty("alert.default.always").equals("true")) {
 					dest = dest + "," + System.getProperty("alert.default.email");
 				}
-				Email e = new Email(a.toString(), rtn);
+				Email e = new Email(a.toString(), rtn, notes);
 				e.setDestination(dest);
 				e.send();
 			}
@@ -608,7 +742,7 @@ public class TestCase implements Runnable{
 					} else if (System.getProperty("alert.default.always").equals("true")) {
 						dest = dest + "," + System.getProperty("alert.default.email");
 					}
-					Email e = new Email(a.toString(), rtn);
+					Email e = new Email(a.toString(), rtn, notes);
 					e.setDestination(dest);
 					e.send();
 				}
@@ -623,7 +757,7 @@ public class TestCase implements Runnable{
 				} else if (System.getProperty("alert.default.always").equals("true")) {
 					dest = dest + "," + System.getProperty("alert.default.email");
 				}
-				Email e = new Email(a.toString(), rtn);
+				Email e = new Email(a.toString(), rtn, notes);
 				e.setDestination(dest);
 				e.send();
 			}

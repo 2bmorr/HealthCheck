@@ -71,10 +71,10 @@ public class AdminServlet extends HttpServlet{
 	        	response.getWriter().println("<Form action=\"?edit\" method=\"POST\">");
 	        	response.getWriter().println("<input type=\"hidden\" name=\"type\" value=\"edit\">");
 	        	response.getWriter().println("<ol>");
+	        	response.getWriter().println("<li><input type=\"radio\" name=\"app\" value=\"NEW\"><b>New Application...</b></li>");
 	        	for (int i = 0; i<apps.length; i++){
 	        		response.getWriter().println("<li><input type=\"radio\" name=\"app\" value=\""+apps[i]+"\">"+apps[i]+"</li>");
 	        	}
-	        	response.getWriter().println("<li><input type=\"radio\" name=\"app\" value=\"NEW\"><b>New Application...</b></li>");
 	        	response.getWriter().println("</ol>");
 	        	response.getWriter().println("<input type = \"submit\" name=\"action\" value=\"Edit\"></form>");
 	    }
