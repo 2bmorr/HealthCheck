@@ -58,7 +58,7 @@ public class HistoryServlet extends HttpServlet{
 	        	last = hist.getHistoryMap();
 	        }
         	
-        	response.getWriter().println("<b>Select date to see that history:</b> <select id=\"list\" onchange=\"loadList()\">");
+        	response.getWriter().println("<b>Select date to see that history:</b> <select id=\"list\" onchange='loadList(\"list\")'>");
         	response.getWriter().println("<option value=\"last10\"> </option>");
         	for (int i=0;i<dates.length;i++){
         		if (request.getParameter("list")!=null && request.getParameter("list").equals(dates[i])){
