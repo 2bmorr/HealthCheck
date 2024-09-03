@@ -25,8 +25,8 @@ INSERT INTO misc_data (DATA_NAME, DATA_VALUE, DATA_TYPE, NOTE) values ('log4j.ap
 INSERT INTO misc_data (DATA_NAME, DATA_VALUE, DATA_TYPE, NOTE) values ('log4j.appender.file.MaxBackupIndex','10','text','');
 INSERT INTO misc_data (DATA_NAME, DATA_VALUE, DATA_TYPE, NOTE) values ('log4j.appender.file.layout','org.apache.log4j.PatternLayout','text','');
 INSERT INTO misc_data (DATA_NAME, DATA_VALUE, DATA_TYPE, NOTE) values ('log4j.appender.file.layout.ConversionPattern','%d{yyyy-MM-dd HH:mm:ss} %-5p %c{1}:%L - %m%n','text','');
-
-
+#
+#
 CREATE TABLE APP_TEST (
 	TEST_ID INTEGER AUTO_INCREMENT, 
 	TEST_NAME varchar(50) primary key, 
@@ -50,7 +50,7 @@ CREATE TABLE APP_TEST (
 	PWD varchar(100) default null,
 	CONTENTTYPE varchar(100) default 'text/xml'
 );
-
+#
 CREATE TABLE history (
 	hist_id int primary key, 
 	runtime datetime, 
@@ -58,7 +58,7 @@ CREATE TABLE history (
 	warn int, 
 	failed int
 );
-
+#
 CREATE TABLE history_detail (
 	hist_id int, 
 	appName varchar(50), 
@@ -66,14 +66,14 @@ CREATE TABLE history_detail (
 	value varchar(1000), 
 	primary key(hist_id, appName, key)
 );
-
+#
 CREATE TABLE version (
 	version varchar(10), 
 	startdate varchar(20), 
 	endDate varchar(20)
 );
 insert into version (version, startdate, enddate) values ('2.0', '20161019', null);
-
+#
 create table users (
 	userid varchar(10) not null primary key,
 	password varchar(50) not null,
@@ -81,12 +81,77 @@ create table users (
 	tests boolean default false,
 	active boolean default true
 );
-
+#
 create table certs (
 	serverName varchar(20) not null,
 	application varchar(50) not null,
 	certSigner varchar(100) not null,
 	certExpDate varchar(30) not null,
-	certIssuedTo varchar(100) not null
+	certIssuedTo varchar(100) not null,
 	primary key(serverName, application)
+);
+#
+##Version 2.1
+#
+update MISC_DATA set DATA_VALUE = 'HTTP|HTTPS|TCP|UDP|LDAP|LDAPS|HTTPPROXY' where DATA_NAME = 'test.admin.protocol_list';
+INSERT INTO misc_data (DATA_NAME, DATA_VALUE, DATA_TYPE, NOTE) values ('LDAP.Base.DN', 'ou=example,o=com', 'text', 'Base domain tree for LDAP Authentication');
+INSERT INTO misc_data (DATA_NAME, DATA_VALUE, DATA_TYPE, NOTE) values ('LDAP.Server.Address', 'ldaps://ldap.example.com:636', 'text', 'full address for ldap services');
+INSERT INTO misc_data (DATA_NAME, DATA_VALUE, DATA_TYPE, NOTE) values ('LDAP.Admin.Group', 'description=value', 'text', 'LDAP attribute to identify AppMD admins (key=value notation');
+INSERT INTO misc_data (DATA_NAME, DATA_VALUE, DATA_TYPE, NOTE) values ('SSL.WARN.DAYSTOEXPIRE', '31', 'text', 'number of days before ssl cert expires to flag as warning');
+#
+alter TABLE APP_TEST add column USE_PROXY boolean default false;
+alter table APP_TEST add column PROXY_ADDR varchar(1000);
+update version set endDate = date('now');
+insert into version (version, startDate) values ('2.1', date('now'));
+delete from version where enddate is not null;
+#
+##Version 3.0
+#
+alter TABLE APP_TEST add column ACTIVE_TIME int default 0600;
+alter TABLE APP_TEST add column DISABLE_TIME int default 0000;
+alter TABLE APP_TEST add column USE_SLA boolean default false;
+alter table APP_TEST add column PROXY_ADDR varchar(1000);
+INSERT INTO misc_data (DATA_NAME, DATA_VALUE, DATA_TYPE, NOTE) values ('truststore.password', 'allgoodthings', 'text', 'password for generated java truststore');
+INSERT INTO misc_data (DATA_NAME, DATA_VALUE, DATA_TYPE, NOTE) values ('truststore.path', 'E:\AppMD\truststore\.truststore', 'text', 'path to the generated truststore');
+INSERT INTO misc_data (DATA_NAME, DATA_VALUE, DATA_TYPE, NOTE) values ('AppMD.FileUpload.Path', 'E:\AppMD\upload\', 'text', 'path to upload files to');
+update version set endDate = date('now');
+insert into version (version, startDate) values ('3.0', date('now'));
+delete from version where enddate is not null;
+#
+## Version 3.1
+#
+CREATE TABLE SLA (
+	APP_NAME varchar(100) not null, 
+	DATE_TIME varchar(500) not null,
+	TEST_INTERVAL varchar(10) not null,
+	NUM_SERVERS varchar(10) not null,
+	NUM_SERVERS_IMPACTED varchar (10) not null,
+	primary key (APP_NAME, DATE_TIME)
+);
+update version set endDate = date('now');
+UPDATE MISC_DATA set DATA_VALUE='HTTP|HTTPS|TCP|UDP|ORACLE|LDAP|LDAPS|HTTPPROXY|HTTPSPROXY' where DATA_VALUE='HTTP|HTTPS|TCP|UDP|LDAP|LDAPS|HTTPPROXY|HTTPSPROXY';
+alter table APP_TEST add ACCEPT varchar(50) default null;
+insert into version (version, startDate) values ('3.1', date('now'));
+insert into misc_data (data_name, data_value, DATA_TYPE, NOTE) values ('ONCall.Role.Options','Primary|Backup|Manager','final', 'Available on call roles');
+INSERT INTO misc_data (data_name, data_value, DATA_TYPE, NOTE) values ('SLA.Start.Date','2019-06-21 00:00:00','text', 'Date when SLA Tracking began');
+INSERT INTO misc_data (data_name, data_value, DATA_TYPE, NOTE) values ('SLA.Date.Format','YYYY-MM-DD HH:MM:SS','text', 'Format for SLA Date/Time');
+delete from version where enddate is not null;
+CREATE TABLE PEOPLE (
+	TEAM varchar(100) not null, 
+	F_NAME varchar(20) not null,
+	L_NAME varchar(20) not null,
+	ID integer auto_increment not null,
+	PHONE_1 varchar (10) not null,
+	PHONE_2 varchar (10),
+	EMAIL varchar (50), 
+	primary key (F_NAME, L_NAME, TEAM)
+);
+CREATE TABLE ON_CALL_SCHEDULE (
+	PERSON_ID integer not null, 
+	START_DATE varchar(15) not null,
+	END_DATE varchar(15) not null,
+	START_TIME varchar(10) not null,
+	END_TIME varchar(10) not null,
+	ROLE varchar(20) not null, 
+	primary key (PERSON_ID, START_TIME, END_TIME)
 );

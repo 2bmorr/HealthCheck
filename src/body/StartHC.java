@@ -35,7 +35,9 @@ public class StartHC {
 			//need to launch a startup page
 			System.out.println("This instance has not been configured and will launch to a configuration page. \n"
 					+ "Please be sure to configure prior to granting access to users");
-			log.warn("This instance has not been configured and will launch to a configuration page. Please be sure to configure prior to granting access to users");
+			if (null != log) {
+				log.warn("This instance has not been configured and will launch to a configuration page. Please be sure to configure prior to granting access to users");
+			}
 		} else {
 			System.getProperties().putAll(p);
 			System.setProperty("AppMD.VERSION", Query.getVersion());

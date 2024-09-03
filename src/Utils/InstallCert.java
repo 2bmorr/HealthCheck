@@ -84,11 +84,11 @@ public class InstallCert {
     	 */
     	if ((args.length == 1) || (args.length == 2) || args.length == 3) {
     		String[] c = args[0].split(":");
-    		char sep = File.separatorChar;
+    		//char sep = File.separatorChar;
     		host = c[0];
     		port = (c.length == 1) ? 443 : Integer.parseInt(c[1]);
     		String p = (args.length == 1) ? "changeit" : args[1];
-    		f = (args.length == 2) ? System.getProperty("user.home")+sep+"truststore"+sep+".truststore" : args[2];
+    		f = (args.length == 2) ? System.getProperty("truststore.path") : args[2];
     		passphrase = p.toCharArray();
     	} else {
     		System.out.println("Usage: java InstallCert <host>[:port] [passphrase] [path]");
@@ -103,6 +103,7 @@ public class InstallCert {
     		char SEP = File.separatorChar;
     		log.info("Path does not specify an existing file. using default " + System.getProperty("user.home")+SEP+"truststore"+SEP+".truststore");
     		File dir = new File(System.getProperty("user.home") + SEP + "truststore");
+    		dir.mkdirs();
     		file = new File(dir, ".truststore");
     	}
     	

@@ -21,9 +21,17 @@ public class Create {
 			//read.useDelimiter(";");
 			String sql = "";
 			while (read.hasNextLine()){
-				sql += read.nextLine();
+				if (sql == "") {
+					sql = read.nextLine();
+					if (sql.startsWith("#")) { 
+						sql = "";
+						continue;
+					}
+				} else {
+					sql += read.nextLine();
+				}
 				if (sql.endsWith(";")){
-					log.info("running build statement:" + System.getProperty("line.separator") + "  " + sql);
+					System.out.println("running build statement:" + System.getProperty("line.separator") + "  " + sql);
 					try {
 						Statement stmt = c.createStatement();
 						stmt.executeUpdate(sql);
