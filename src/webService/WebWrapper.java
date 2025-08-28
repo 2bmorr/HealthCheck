@@ -42,8 +42,13 @@ public class WebWrapper implements Runnable{
 		handler.addServlet(AddTrustedCert.class, "/addtrustedcert.do");
 		handler.addServlet(SLAReport.class, "/slareport.do");
 		handler.addServlet(helpServlet.class, "/help.do");
+		// ADD NEW SERVLET FOR RESPONSE TIME CHARTS AND GROUP MANAGEMENT
+		handler.addServlet(ResponseTimeChartServlet.class, "/responseTimeChart.do");
+		handler.addServlet(GroupManagementServlet.class, "/groupManagement.do");
+		
 		handler.addServlet(ImageServlet.class, "/images/*");
 		handler.addServlet(htmlServlet.class, "/*");
+		
 		hc.addHandler(handler);
 		
 		//create the handlers for replay

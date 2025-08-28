@@ -7,6 +7,7 @@ import java.util.concurrent.CountDownLatch;
 
 import org.apache.log4j.Logger;
 
+import body.Application;
 import body.TestCase;
 
 public class UDPComm implements Runnable{
@@ -18,17 +19,22 @@ public class UDPComm implements Runnable{
 	int timeout = 60;
 	TestCase parent;
 	String resp;
+	Application a;
 	
-	public UDPComm(String url, int port, String msg, int timeout, CountDownLatch cl, TestCase parent) {
+	public UDPComm(String url, int port, String msg, int timeout, CountDownLatch cl, TestCase parent, Application a) {
 		this.url = url;
 		this.msg = msg;
 		this.port = port;
 		this.cl = cl;
 		this.parent = parent;
+		this.a = a;
 		if (timeout != 0)this.timeout = timeout;
 	}
 	
 	public String get(){
+		long startTime = System.currentTimeMillis();
+		String status = "PASSED";
+		String errorMsg = null;
 		DatagramSocket s = null;
 		try {
 			s = new DatagramSocket();
@@ -53,6 +59,9 @@ public class UDPComm implements Runnable{
 			if (cl != null){
 				cl.countDown();
 			}
+			long endTime = System.currentTimeMillis();
+			long duration = (endTime - startTime);
+			recordResponseTime(a.toString(), extractServerName(url), duration, status, errorMsg);
 			return resp;
 			
 		} catch (Exception e) {
@@ -67,6 +76,37 @@ public class UDPComm implements Runnable{
 	}
 	public String getResponse(){
 		return resp;
+	}
+	private void recordResponseTime(String testName, String serverName, long responseTimeMs, String status, String errorMessage) {
+		try {
+			if (parent != null && parent.getSQLQueue() != null) {
+				String sql = "INSERT INTO RESPONSE_TIMES (TEST_NAME, SERVER_NAME, RESPONSE_TIME_MS, TEST_STATUS, ERROR_MESSAGE) VALUES (?, ?, ?, ?, ?)";
+				Object[] params = {testName, serverName, (int)responseTimeMs, status, errorMessage};
+				parent.getSQLQueue().addQuery(sql, params);
+			}
+		} catch (Exception e) {
+			log.error("Failed to record response time: " + e.getMessage());
+		}
+	}
+	
+	/**
+	 * Extracts server name from URL
+	 */
+	private String extractServerName(String url) {
+		try {
+			String[] splitURL=url.split("/");
+			String server = splitURL[2];
+			if (server.contains("/")) {
+				server = server.substring(0, server.indexOf("/"));
+			}
+			if (server.contains(":")) {
+				server = server.substring(0, server.indexOf(":"));
+			}
+			return server;
+		} catch (Exception e) {
+			log.error("Failed to extract server name from URL: " + url);
+		}
+		return url;
 	}
 	@Override
 	public void run() {

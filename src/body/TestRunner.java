@@ -4,6 +4,7 @@ import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -42,19 +43,26 @@ public class TestRunner {
 		result = new HashMap<String, HashMap<String, String>>();
 		AppLoader al = new AppLoader(false);
 		final CountDownLatch cl = new CountDownLatch(al.count);
+		System.out.println("Counting down from " + al.count);
 		this.sq = new SQLQueue();
 		//Thread[] t = new Thread[al.count];
 		log.info("Testing " + al.count + " applications");
+		String[] appList=al.getList();
+		Arrays.sort(appList);
+		System.out.println("Test list contains these apps:");
+		for (int i=0;i<appList.length; i++) {
+			System.out.println("   " + appList[i]);
+		}
 		while (al.hasNext()){
 			Application a = al.getNext();
 			//check for SLAs to respect
 			//log.debug(a.toString() + " Use SLA value is " + a.get("ENABLE-SLA"));
 			if (((String)a.get("ENABLE-SLA")).toLowerCase().equals("true")) {
 				try {
-					int disableTime = Integer.parseInt(a.get("SLA-END").toString());
-					int enableTime = Integer.parseInt(a.get("SLA-START").toString());
-					log.debug(a.toString() + " disable time is " + disableTime);
-					log.debug(a.toString() + " active time is " + enableTime);
+					int disableTime = Integer.parseInt(a.get("SLA-END").toString().replaceAll("[^0-9]", ""));
+					int enableTime = Integer.parseInt(a.get("SLA-START").toString().replaceAll("[^0-9]", ""));
+					System.out.println(a.toString() + " disable time is " + disableTime);
+					System.out.println(a.toString() + " active time is " + enableTime);
 					//check if the SLA crosses the date line
 					if (disableTime<2400 && enableTime<disableTime) {
 						if (time > disableTime || time < enableTime) {
@@ -68,15 +76,18 @@ public class TestRunner {
 						continue;
 					}
 				} catch (Exception E) {
-					log.error("Exception caught checking SLA. Continuing test case for " + a.toString());
+					log.error("Exception caught checking SLA. cancelling test case for " + a.toString());
 					log.error(E);
+					cl.countDown();
+					continue;
 				}
 			}
+			System.out.println("Testing " + a.toString());
 			Thread t = new Thread(new TestCase(a, email, history, this.sq, cl, this));
 			t.start();
 		}
 		try {
-			cl.await(30, TimeUnit.MINUTES);
+			cl.await(5, TimeUnit.MINUTES);
 		} catch (InterruptedException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();

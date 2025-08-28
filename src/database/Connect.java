@@ -73,6 +73,7 @@ public class Connect {
 		} catch (SQLException | ClassNotFoundException e) {
 			//if the connection failed for any reason then let the user know
 //			log.error("error connecting to database", e);
+			e.printStackTrace();
 			JOptionPane.showMessageDialog(null, e.getClass().getName() + ": " + e.getMessage() );
 			// Not sure if I want to have it exit yet, so I'm commenting this out
 			System.exit(0);

@@ -161,8 +161,32 @@ public class TestCase implements Runnable{
 			}
 		}
 		if (parent != null)	parent.result.put(a.toString(), rtn);
-		if (cl!=null) cl.countDown();
+		if (cl!=null) {
+			System.out.println("Test " + a.toString() + " Decrementing Countdown");
+			cl.countDown();
+			System.out.println(cl.toString());
+		}
 	}
+	
+	public SQLQueue getSQLQueue() {
+	    return this.sq;
+	}
+	
+	/**
+	 * Records response time for any type of test using the enhanced SQLQueue
+	 */
+	public void recordResponseTime(String testName, String serverName, long responseTimeMs, String status, String errorMessage) {
+	    try {
+	        if (sq != null) {
+	            String sql = "INSERT INTO RESPONSE_TIMES (TEST_NAME, SERVER_NAME, RESPONSE_TIME_MS, TEST_STATUS, ERROR_MESSAGE) VALUES (?, ?, ?, ?, ?)";
+	            Object[] params = {testName, serverName, (int)responseTimeMs, status, errorMessage};
+	            sq.addQuery(sql, params);
+	        }
+	    } catch (Exception e) {
+	        System.err.println("Failed to record response time: " + e.getMessage());
+	    }
+	}
+	
 	private void LDAPSTest() {
 		for (int i = 0; i<servers.length; i++){
 			String server = servers[i]+(String)a.get("DOMAIN");
@@ -238,7 +262,7 @@ public class TestCase implements Runnable{
 			if (null != a.get("DOMAIN"))server = server + ((String)a.get("DOMAIN")).trim();
 			for (int x = 0; x<ports.length; x++){
 				String result = null;
-				proxyComm phtc = new proxyComm(server,Integer.parseInt(ports[x]), (String)a.get("MSG"), timeout, (String)a.get("CONTENT-TYPE"), false, gzip);
+				proxyComm phtc = new proxyComm(server,Integer.parseInt(ports[x]), (String)a.get("MSG"), timeout, (String)a.get("CONTENT-TYPE"), false, gzip, this, a);
 				try {
 					result = phtc.get();
 				} catch (Exception e) {
@@ -428,7 +452,7 @@ public class TestCase implements Runnable{
 	}
 	private void httpTest(String vip) {
 		String result = null;
-		httpComm htc = new httpComm(vip+"/"+a.get("URI"), (String)a.get("MSG"), timeout, (String)a.get("CONTENT-TYPE"), false, gzip, usePxy);
+		httpComm htc = new httpComm(vip+"/"+a.get("URI"), (String)a.get("MSG"), timeout, (String)a.get("CONTENT-TYPE"), false, gzip, usePxy, this, a);
 		if (((String)a.get("METHOD")).equals("GET")){
 			try {
 				result = htc.get();
@@ -466,7 +490,7 @@ public class TestCase implements Runnable{
 	private void tcpTest(String vip){
 		String[] vipSplit = vip.split(":");
 		String result = null;
-		TCPComm tcp = new TCPComm(vip, Integer.parseInt(vipSplit[2]), (String)a.get("MSG"), timeout, null, null);
+		TCPComm tcp = new TCPComm(vip, Integer.parseInt(vipSplit[2]), (String)a.get("MSG"), timeout, cl, this, a);
 		try {
 			result = tcp.get();
 		
@@ -486,7 +510,7 @@ public class TestCase implements Runnable{
 	private void udpTest(String vip){
 		String[] vipSplit = vip.split(":");
 		String result = null;
-		UDPComm udp = new UDPComm(vip, Integer.parseInt(vipSplit[2]), (String)a.get("MSG"), timeout, null, null);
+		UDPComm udp = new UDPComm(vip, Integer.parseInt(vipSplit[2]), (String)a.get("MSG"), timeout, null, null, a);
 		try {
 			result = udp.get();
 			if (result.contains((String)a.get("VALIDATION"))){
@@ -509,7 +533,7 @@ public class TestCase implements Runnable{
 			String server = servers[i]+(String)a.get("DOMAIN");
 			for (int x = 0; x<ports.length; x++){
 				try {
-					UDPComm u = new UDPComm(server, Integer.parseInt(ports[x]), (String)a.get("MSG"), timeout, cl, this);
+					UDPComm u = new UDPComm(server, Integer.parseInt(ports[x]), (String)a.get("MSG"), timeout, cl, this, a);
 					Thread t = new Thread(u);
 					t.start();
 				} catch (Exception e){
@@ -552,7 +576,7 @@ public class TestCase implements Runnable{
 			String server = servers[i]+(String)a.get("DOMAIN");
 			for (int x = 0; x<ports.length; x++){
 				try {
-					TCPComm tcp = new TCPComm(server, Integer.parseInt(ports[x]), (String)a.get("MSG"), timeout, cl, this);
+					TCPComm tcp = new TCPComm(server, Integer.parseInt(ports[x]), (String)a.get("MSG"), timeout, cl, this, a);
 					Thread t = new Thread(tcp);
 					t.start();
 				} catch (Exception e){
@@ -594,7 +618,7 @@ public class TestCase implements Runnable{
 			String server = servers[i]+(String)a.get("DOMAIN");
 			for (int x = 0; x<ports.length; x++){
 				String result = null;
-				httpComm htc = new httpComm("http://"+server+":"+ports[x]+"/"+a.get("URI"), (String)a.get("MSG"), timeout, (String)a.get("CONTENT-TYPE"), false, gzip, usePxy);
+				httpComm htc = new httpComm("http://"+server+":"+ports[x]+"/"+a.get("URI"), (String)a.get("MSG"), timeout, (String)a.get("CONTENT-TYPE"), false, gzip, usePxy, this, a);
 				if (((String)a.get("METHOD")).equals("GET")){
 					try {
 						result = htc.get();					

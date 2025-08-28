@@ -2,10 +2,12 @@ package comms;
 
 import java.security.GeneralSecurityException;
 import java.security.SecureRandom;
+import java.security.cert.CertificateException;
 import java.security.cert.X509Certificate;
 import javax.net.ssl.HostnameVerifier;
 import javax.net.ssl.HttpsURLConnection;
 import javax.net.ssl.SSLContext;
+import javax.net.ssl.SSLSession;
 import javax.net.ssl.TrustManager;
 import javax.net.ssl.X509TrustManager;
 /*
@@ -22,14 +24,14 @@ public final class SSLUtilities {
   * @deprecated see {@link #_hostnameVerifier}.
   */
  @SuppressWarnings("restriction")
-private static com.sun.net.ssl.HostnameVerifier __hostnameVerifier;
+private static javax.net.ssl.HostnameVerifier __hostnameVerifier;
  /**
-  * Thrust managers for the Sun's deprecated API.
+  * Trust managers for the Sun's deprecated API.
   *
   * @deprecated see {@link #_trustManagers}.
   */
  @SuppressWarnings("restriction")
-private static com.sun.net.ssl.TrustManager[] __trustManagers;
+private static javax.net.ssl.TrustManager[] __trustManagers;
  /**
   * Hostname verifier.
   */
@@ -54,7 +56,7 @@ private static void __trustAllHostnames() {
          __hostnameVerifier = new _FakeHostnameVerifier();
      } // if
      // Install the all-trusting host name verifier
-     com.sun.net.ssl.HttpsURLConnection.
+     javax.net.ssl.HttpsURLConnection.
          setDefaultHostnameVerifier(__hostnameVerifier);
  } // __trustAllHttpsCertificates
 
@@ -67,21 +69,21 @@ private static void __trustAllHostnames() {
   */
  @SuppressWarnings("restriction")
 private static void __trustAllHttpsCertificates() {
-     com.sun.net.ssl.SSLContext context;
+     javax.net.ssl.SSLContext context;
 
      // Create a trust manager that does not validate certificate chains
      if(__trustManagers == null) {
-         __trustManagers = new com.sun.net.ssl.TrustManager[] 
+         __trustManagers = new javax.net.ssl.TrustManager[] 
              {new _FakeX509TrustManager()};
      } // if
      // Install the all-trusting trust manager
      try {
-         context = com.sun.net.ssl.SSLContext.getInstance("SSL");
+         context = javax.net.ssl.SSLContext.getInstance("SSL");
          context.init(null, __trustManagers, new SecureRandom());
      } catch(GeneralSecurityException gse) {
          throw new IllegalStateException(gse.getMessage());
      } // catch
-     com.sun.net.ssl.HttpsURLConnection.
+     javax.net.ssl.HttpsURLConnection.
          setDefaultSSLSocketFactory(context.getSocketFactory());
  } // __trustAllHttpsCertificates
 
@@ -172,7 +174,7 @@ private static void __trustAllHttpsCertificates() {
   */
  @SuppressWarnings("restriction")
 public static class _FakeHostnameVerifier 
-     implements com.sun.net.ssl.HostnameVerifier {
+     implements javax.net.ssl.HostnameVerifier {
 
      /**
       * Always return true, indicating that the host name is an 
@@ -187,6 +189,12 @@ public static class _FakeHostnameVerifier
      public boolean verify(String hostname, String session) {
          return(true);
      } // verify
+
+	@Override
+	public boolean verify(String hostname, SSLSession session) {
+		// TODO Auto-generated method stub
+		return (true);
+	}
  } // _FakeHostnameVerifier
 
 
@@ -202,7 +210,7 @@ public static class _FakeHostnameVerifier
   */
  @SuppressWarnings("restriction")
 public static class _FakeX509TrustManager 
-     implements com.sun.net.ssl.X509TrustManager {
+     implements javax.net.ssl.X509TrustManager {
 
      /**
       * Empty array of certificate authority certificates.
@@ -244,6 +252,18 @@ public static class _FakeX509TrustManager
      public X509Certificate[] getAcceptedIssuers() {
          return(_AcceptedIssuers);
      } // getAcceptedIssuers
+
+	@Override
+	public void checkClientTrusted(X509Certificate[] chain, String authType) throws CertificateException {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void checkServerTrusted(X509Certificate[] chain, String authType) throws CertificateException {
+		// TODO Auto-generated method stub
+		
+	}
  } // _FakeX509TrustManager
 
 

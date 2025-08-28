@@ -52,6 +52,12 @@ public class AppLoader {
 	public boolean hasNext(){
 		return (!(Iterator >= count));
 	}
+	
+	public String[] getList() {
+		String[] appList = new String[Apps.keySet().size()];
+		appList = Apps.keySet().toArray(appList);
+		return appList;
+	}
 }
 
 

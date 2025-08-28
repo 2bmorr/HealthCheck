@@ -19,7 +19,7 @@ import logging.iLogger;
 import webService.WebWrapper;
 
 public class StartHC {
-	static String version = "3.1";
+	static String version = "3.2_Claude";
 	static String dbVersion = "";
 	static String n = System.getProperty("line.separator");
 	static Logger log;

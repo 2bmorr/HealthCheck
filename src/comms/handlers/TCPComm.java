@@ -11,6 +11,7 @@ import java.util.concurrent.CountDownLatch;
 
 import org.apache.log4j.Logger;
 
+import body.Application;
 import body.TestCase;
 
 public class TCPComm implements Runnable{
@@ -21,18 +22,23 @@ public class TCPComm implements Runnable{
 	int timeout=60;
 	CountDownLatch cl;
 	TestCase parent;
+	Application a;
 	
-	public TCPComm(String url, int port, String msg, int timeout, CountDownLatch cl, TestCase parent) {
+	public TCPComm(String url, int port, String msg, int timeout, CountDownLatch cl, TestCase parent, Application a) {
 		this.url = url;
 		this.msg = msg;
 		this.port = port;
 		this.timeout = timeout;
 		this.cl = cl;
 		this.parent = parent;
+		this.a = a;
 	}
 	
 	public String get(){
 		String resp = "FAIL";
+		long startTime = System.currentTimeMillis();
+		String status = "PASSED";
+		String errorMsg = null;
 //		System.out.println("Trying " + url+":"+port);
 		Socket s;
 		try {
@@ -53,7 +59,10 @@ public class TCPComm implements Runnable{
 					e.printStackTrace();
 					s.close();
 					if (parent != null){
-						parent.Return(url+":"+port, "FAILED; failed durring thread sleep (local error)");
+						errorMsg="FAILED; failed durring thread sleep (local error)";
+						// Record response time to database using enhanced SQLQueue
+
+						parent.Return(url+":"+port, errorMsg);
 						parent.failed();
 					}
 					if (cl != null){
@@ -65,7 +74,10 @@ public class TCPComm implements Runnable{
 				if (count>timeout){
 					s.close();
 					if (parent != null){
-						parent.Return(url+":"+port, "FAILED; Timed Out");
+
+						errorMsg="FAILED; Timed Out";
+
+						parent.Return(url+":"+port, errorMsg);
 						parent.failed();
 					}
 					if (cl != null){
@@ -86,7 +98,8 @@ public class TCPComm implements Runnable{
 					parent.passed();
 				} else {
 					if (resp.length()<1) resp="Empty Response";
-					parent.Return(url+":"+port, "FAILED; Invalid Response%"+resp);
+					errorMsg="FAILED; Invalid Response "+resp;
+					parent.Return(url+":"+port, errorMsg);
 					parent.failed();
 				}
 			}
@@ -104,10 +117,11 @@ public class TCPComm implements Runnable{
 			e1.printStackTrace();
 			resp = "FAIL";
 			
-			return "FAIL";
 		}
 		
-		
+		long endTime = System.currentTimeMillis();
+		long duration = (endTime - startTime);
+		recordResponseTime(a.toString(), extractServerName(url), duration, status, errorMsg);
 		return resp;
 		//System.out.println(fName+i+": " + resp.size());
 	}
@@ -116,5 +130,36 @@ public class TCPComm implements Runnable{
 	public void run() {
 		// TODO Auto-generated method stub
 		get();
+	}
+	private void recordResponseTime(String testName, String serverName, long responseTimeMs, String status, String errorMessage) {
+		try {
+			if (parent != null && parent.getSQLQueue() != null) {
+				String sql = "INSERT INTO RESPONSE_TIMES (TEST_NAME, SERVER_NAME, RESPONSE_TIME_MS, TEST_STATUS, ERROR_MESSAGE) VALUES (?, ?, ?, ?, ?)";
+				Object[] params = {testName, serverName, (int)responseTimeMs, status, errorMessage};
+				parent.getSQLQueue().addQuery(sql, params);
+			}
+		} catch (Exception e) {
+			log.error("Failed to record response time: " + e.getMessage());
+		}
+	}
+	
+	/**
+	 * Extracts server name from URL
+	 */
+	private String extractServerName(String url) {
+		try {
+			String[] splitURL=url.split("/");
+			String server = splitURL[2];
+			if (server.contains("/")) {
+				server = server.substring(0, server.indexOf("/"));
+			}
+			if (server.contains(":")) {
+				server = server.substring(0, server.indexOf(":"));
+			}
+			return server;
+		} catch (Exception e) {
+			log.error("Failed to extract server name from URL: " + url);
+		}
+		return url;
 	}
 }

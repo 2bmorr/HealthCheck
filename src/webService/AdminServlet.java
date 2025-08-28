@@ -135,7 +135,7 @@ public class AdminServlet extends HttpServlet{
 	    		if (app.get(fields[i]) == null){
 	    			app.put(fields[i], "");
 	    		};
-//	    		System.out.println("Getting field: " + fields[i]);
+	    		System.out.println("Getting field: " + fields[i]);
 	    		if (app.getFieldType(fields[i]).toLowerCase().equals("text")){
 	    			response.getWriter().println("<tr><td>"+fields[i]+":</td><td><input type=\"text\" name=\""+fields[i]+"\" value=\""+app.get(fields[i])+"\"></td></tr>");
 	    		} else if (app.getFieldType(fields[i]).toLowerCase().equals("password")){

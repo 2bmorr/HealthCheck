@@ -1,29 +1,13 @@
 package comms.handlers;
 
-import java.io.FileInputStream;
-import java.io.IOException;
-import java.net.URL;
-import java.security.KeyStore;
-import java.security.KeyStoreException;
-import java.security.NoSuchAlgorithmException;
-import java.security.cert.Certificate;
-import java.security.cert.CertificateException;
 import java.util.Date;
 import java.util.Hashtable;
 import java.util.concurrent.TimeUnit;
 
 import javax.naming.Context;
-import javax.naming.Name;
-import javax.naming.NamingEnumeration;
 import javax.naming.NamingException;
-import javax.naming.directory.Attributes;
 import javax.naming.directory.DirContext;
 import javax.naming.directory.InitialDirContext;
-import javax.naming.directory.SearchControls;
-import javax.naming.directory.SearchResult;
-import javax.naming.ldap.LdapContext;
-import javax.net.ssl.HttpsURLConnection;
-
 import org.apache.log4j.Logger;
 
 import Utils.Decrypt;
@@ -34,6 +18,7 @@ public class LDAPComm {
 	private String url = "";
 	private Hashtable<String, String> env = new Hashtable<String, String>();
 	TestCase parent;
+	String testName;
 
 	int timeout = 60;
 	
@@ -55,6 +40,7 @@ public class LDAPComm {
 
 		this.parent = parent;
 		this.url = url;		
+		this.testName = testName;
 		if (timeout != 0)this.timeout = timeout;
 	}
 
@@ -73,7 +59,9 @@ public class LDAPComm {
 	}
 	
 	public String get() throws Exception {
-	    String rtn = null;
+		long startTime = System.currentTimeMillis();
+		String status = "PASSED";
+		String rtn = null;
 	    //GullibleClient gc = new GullibleClient();
 	    Hashtable<String, String> env = new Hashtable<String, String>();
 	    env.put("java.naming.factory.initial", "com.sun.jndi.ldap.LdapCtxFactory");
@@ -88,7 +76,7 @@ public class LDAPComm {
 	      DirContext ctx = new InitialDirContext(env);
 	      if (ctx != null)
 	      {
-	    	System.out.println("Got Context connection");
+	    	//System.out.println("Got Context connection");
 	/*        String[] attrIds = { "securityEquals" };
 	        Attributes groups = ctx.getAttributes("uid=" + user + ", ou=people, o=idv", attrIds);
 	        if (groups == null) {
@@ -109,9 +97,14 @@ public class LDAPComm {
 	      String reason = e.getExplanation();
 	      return reason;
 	    } catch (Exception ae) {
+	    	status = "FAILED";
 	    	rtn = ae.getMessage();
 	    }
-
+		long endTime = System.currentTimeMillis();
+		long duration = (endTime - startTime);
+			
+		// Record response time to database using enhanced SQLQueue
+		recordResponseTime(testName, extractServerName(url), duration, status, rtn);
 	    return rtn;
 	  }
 
@@ -123,6 +116,37 @@ public class LDAPComm {
 		 *@param timeUnit the unit in which you want the diff
 		 * @return the diff value, in the provided unit
 		 */
+	
+	private void recordResponseTime(String testName, String serverName, long responseTimeMs, String status, String errorMessage) {
+		try {
+			if (parent != null && parent.getSQLQueue() != null) {
+				String sql = "INSERT INTO RESPONSE_TIMES (TEST_NAME, SERVER_NAME, RESPONSE_TIME_MS, TEST_STATUS, ERROR_MESSAGE) VALUES (?, ?, ?, ?, ?)";
+				Object[] params = {testName, serverName, (int)responseTimeMs, status, errorMessage};
+				parent.getSQLQueue().addQuery(sql, params);
+			}
+		} catch (Exception e) {
+			log.error("Failed to record response time: " + e.getMessage());
+		}
+	}
+	
+	private String extractServerName(String url) {
+		try {
+			if (url.startsWith("ldap://")) {
+				String server = url.replace("ldap://", "");
+				if (server.contains("/")) {
+					server = server.substring(0, server.indexOf("/"));
+				}
+				if (server.contains(":")) {
+					server = server.substring(0, server.indexOf(":"));
+				}
+				return server;
+			}
+		} catch (Exception e) {
+			log.error("Failed to extract server name from URL: " + url);
+		}
+		return url;
+	}
+
 		public static long getDateDiff(Date date1, Date date2, TimeUnit timeUnit) {
 		    long diffInMillies = date2.getTime() - date1.getTime();
 		    return timeUnit.convert(diffInMillies,TimeUnit.MILLISECONDS);

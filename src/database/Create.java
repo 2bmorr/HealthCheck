@@ -21,14 +21,14 @@ public class Create {
 			//read.useDelimiter(";");
 			String sql = "";
 			while (read.hasNextLine()){
+				String line = read.nextLine();
+				if (line.startsWith("#")) { 
+					continue;
+				}
 				if (sql == "") {
-					sql = read.nextLine();
-					if (sql.startsWith("#")) { 
-						sql = "";
-						continue;
-					}
+					sql = line;
 				} else {
-					sql += read.nextLine();
+					sql += line;
 				}
 				if (sql.endsWith(";")){
 					System.out.println("running build statement:" + System.getProperty("line.separator") + "  " + sql);
@@ -72,7 +72,11 @@ public class Create {
 			//read.useDelimiter(";");
 			String sql = "";
 			while (read.hasNextLine()){
-				sql += read.nextLine();
+				String line = read.nextLine();
+				if (line.startsWith("#")) { 
+					continue;
+				}
+				sql += line;
 				if (sql.endsWith(";")){
 					log.info("running build statement:" + System.getProperty("line.separator") + "  " + sql);
 					try {

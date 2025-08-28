@@ -1,28 +1,16 @@
 package webService;
 
 import java.io.IOException;
-import java.sql.SQLException;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.Map;
-
 import javax.servlet.ServletException;
-import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-import javax.xml.bind.DatatypeConverter;
+//import javax.xml.bind.DatatypeConverter;
 
-import org.apache.commons.net.util.Base64;
 import org.apache.log4j.Logger;
 
-import Utils.Decrypt;
-import Utils.Encrypt;
-import body.Application;
 import body.Settings;
 import body.StartHC;
-import body.TestCase;
-import database.Query;
 
 
 public class Startup extends HttpServlet{

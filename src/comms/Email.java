@@ -2,8 +2,8 @@ package comms;
 
 import java.util.HashMap;
 import java.util.*;
-import javax.mail.*;
-import javax.mail.internet.*;
+import jakarta.mail.*;
+import jakarta.mail.internet.*;
 
 import org.apache.log4j.Logger;
 
