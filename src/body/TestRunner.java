@@ -43,15 +43,15 @@ public class TestRunner {
 		result = new HashMap<String, HashMap<String, String>>();
 		AppLoader al = new AppLoader(false);
 		final CountDownLatch cl = new CountDownLatch(al.count);
-		System.out.println("Counting down from " + al.count);
+		log.debug("Counting down from " + al.count);
 		this.sq = new SQLQueue();
 		//Thread[] t = new Thread[al.count];
 		log.info("Testing " + al.count + " applications");
 		String[] appList=al.getList();
 		Arrays.sort(appList);
-		System.out.println("Test list contains these apps:");
+		log.debug("Test list contains these apps:");
 		for (int i=0;i<appList.length; i++) {
-			System.out.println("   " + appList[i]);
+			log.debug("   " + appList[i]);
 		}
 		while (al.hasNext()){
 			Application a = al.getNext();
@@ -61,8 +61,8 @@ public class TestRunner {
 				try {
 					int disableTime = Integer.parseInt(a.get("SLA-END").toString().replaceAll("[^0-9]", ""));
 					int enableTime = Integer.parseInt(a.get("SLA-START").toString().replaceAll("[^0-9]", ""));
-					System.out.println(a.toString() + " disable time is " + disableTime);
-					System.out.println(a.toString() + " active time is " + enableTime);
+					log.debug(a.toString() + " disable time is " + disableTime);
+					log.debug(a.toString() + " active time is " + enableTime);
 					//check if the SLA crosses the date line
 					if (disableTime<2400 && enableTime<disableTime) {
 						if (time > disableTime || time < enableTime) {
@@ -82,7 +82,7 @@ public class TestRunner {
 					continue;
 				}
 			}
-			System.out.println("Testing " + a.toString());
+			log.debug("Testing " + a.toString());
 			Thread t = new Thread(new TestCase(a, email, history, this.sq, cl, this));
 			t.start();
 		}
@@ -107,15 +107,15 @@ public class TestRunner {
 		}
 
 		if (trustcerts.size()>0) {
-			String[] certkeys = new String[trustcerts.size()];
-			certkeys = trustcerts.keySet().toArray(certkeys);
-			for (String k : certkeys) {
-				try {
+			try {
+				String[] certkeys = new String[trustcerts.size()];
+				certkeys = trustcerts.keySet().toArray(certkeys);
+				for (String k : certkeys) {
 					InstallCert.AddCert(trustcerts.get(k));
-				} catch (Exception e) {
+				} 
+			}catch (Exception e) {
 					// TODO Auto-generated catch block
 					e.printStackTrace();
-				}
 			}
 		}
 		return result;

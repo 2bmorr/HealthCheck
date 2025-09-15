@@ -10,6 +10,8 @@ import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
+import org.apache.log4j.Logger;
+
 import body.TestRunner;
 import database.Query;
 
@@ -17,6 +19,7 @@ public class SelectiveServlet extends HttpServlet{
 	/**
 	 * 
 	 */
+	Logger log = Logger.getLogger(SelectiveServlet.class);
 	private static final long serialVersionUID = 1L;
 	@Override
 	protected void doGet(HttpServletRequest request, HttpServletResponse response ) throws ServletException, IOException{
@@ -60,7 +63,7 @@ public class SelectiveServlet extends HttpServlet{
         	response.getWriter().println("<Form action=\"?result\" method=\"POST\">");
         	response.getWriter().println("<ol>");
         	for (int i = 0; i<apps.length; i++){
-        		System.out.println("<li><input type=\"checkbox\" name=\"apps\" value=\""+apps[i].replace(" ", "%20")+"\">"+apps[i]+"</li>");
+        		//System.out.println("<li><input type=\"checkbox\" name=\"apps\" value=\""+apps[i].replace(" ", "%20")+"\">"+apps[i]+"</li>");
         		response.getWriter().println("<li><input type=\"checkbox\" name=\"apps\" value=\""+apps[i].replace(" ", "%20")+"\">"+apps[i]+"</li>");
         	}
         	response.getWriter().println("</ol>");
@@ -86,7 +89,7 @@ public class SelectiveServlet extends HttpServlet{
     	response.getWriter().println("");
     	String fontcolor = "red";
     	for (int i=0;i<keys.length;i++){
-    		System.out.println(keys.length);
+    		//System.out.println(keys.length);
     		if (Result.get(keys[i]).get("RESULT")=="PASSED"){
     			fontcolor = "green";
     		} else if (Result.get(keys[i]).get("RESULT").startsWith("WARNING")){

@@ -34,11 +34,11 @@ public class trustStoreDownload extends HttpServlet{ /**
             // set to binary type if MIME mapping not found
             mimeType = "application/octet-stream";
         }
-        System.out.println("MIME type: " + mimeType);  
+        //System.out.println("MIME type: " + mimeType);  
         response.setContentType(mimeType);
-    	System.out.println("Sending file " + truststore.getAbsolutePath());
+    	//System.out.println("Sending file " + truststore.getAbsolutePath());
     	response.setHeader("Content-Disposition", "attachment; filename=truststore");
-    	System.out.println("adding header Content-Length, " + String.valueOf(truststore.length()));
+    	//System.out.println("adding header Content-Length, " + String.valueOf(truststore.length()));
     	response.setContentLength((int) truststore.length());
     	
 	    try (FileInputStream fis = new FileInputStream(truststore);

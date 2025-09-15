@@ -135,7 +135,7 @@ public class AdminServlet extends HttpServlet{
 	    		if (app.get(fields[i]) == null){
 	    			app.put(fields[i], "");
 	    		};
-	    		System.out.println("Getting field: " + fields[i]);
+	    		//System.out.println("Getting field: " + fields[i]);
 	    		if (app.getFieldType(fields[i]).toLowerCase().equals("text")){
 	    			response.getWriter().println("<tr><td>"+fields[i]+":</td><td><input type=\"text\" name=\""+fields[i]+"\" value=\""+app.get(fields[i])+"\"></td></tr>");
 	    		} else if (app.getFieldType(fields[i]).toLowerCase().equals("password")){
@@ -252,7 +252,7 @@ public class AdminServlet extends HttpServlet{
 	    				} else {
 	    					a.put(keys[i], p.get(keys[i])[0]);
 	    				}
-	    				String[] bools = new String[]{"SSL","ENABLED","GZIP"};
+	    				String[] bools = new String[]{"SSL","ENABLED","GZIP","ENABLE-SLA","WARN","USE-PROXY"};
 	    				for (int b=0;b<bools.length;b++){
 	    					if (!p.containsKey(bools[b])) a.put(bools[b], "FALSE");
 	    				}			

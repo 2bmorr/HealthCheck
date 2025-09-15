@@ -42,6 +42,10 @@ public class Helper {
 			+n+ "				background-color: linen; "
 			+n+ "				color: #00ff00; "
 			+n+ "			} "
+			+n+ "			div.my-unscrollable-section { "
+			+n+ "    				position: fixed; "
+			+n+ "					width: 95%; "
+			+n+ "			} "
 			+n+ "			.toolbar a { "
 			+n+ "				color: #005500; "
 			+n+ "				text-decoration: none; "
@@ -71,6 +75,7 @@ public class Helper {
 			+n+ "		<title>App MD</title> "
 			+n+ "	</head> "
 			+n+ "	<body> "
+//			+n+ "	<div class=my-unscrollable-section> "
 			+n+ "	<div class=banner> "
 			+n+ "		<span><b><font color=\"white\">App MD</b></font></span><span style=\"float:right;\"><font color=\"white\" size=2>v"+System.getProperty("AppMD.VERSION")+"</font></span> "
 			+n+ "	</div> "
@@ -105,7 +110,8 @@ public class Helper {
 			+n+ "			</div> "
 			+n+ "		</div>&nbsp;&nbsp;&nbsp; "
 			+n+ "		<a href=\"help.html\" class=\"right\">help</a> "
-			+n+ "	</div> ";
+//			+n+ "	</div> "
+    		+n+ "	</div> ";
     static String head = "<page language=\"java\" contentType=\"text/html; charset=ISO-8859-1\" "
     		+n+ "pageEncoding=\"ISO-8859-1\"> "
     		+n+ "<!DOCTYPE html PUBLIC \"-//W3C//DTD HTML 4.01 Transitional//EN\" \"http://www.w3.org/TR/html4/loose.dtd\"> "
@@ -141,6 +147,10 @@ public class Helper {
     		+n+ "				padding-left:10px; "
     		+n+ "				padding-bottom:10px; "
 			+n+ "			} "
+			+n+ "			div.my-unscrollable-section { "
+			+n+ "    				position: fixed; "
+			+n+ "					width: 95%; "
+			+n+ "			} "
 			+n+ "			div.toolbar { "
 			+n+ "				background-color: linen; "
 			+n+ "				color: #00ff00; "
@@ -174,6 +184,7 @@ public class Helper {
 			+n+ "		<title>App MD</title> "
 			+n+ "	</head> "
 			+n+ "	<body> "
+//			+n+ "	<div class=my-unscrollable-section> "
 			+n+ "	<div class=banner> "
 			+n+ "		<span><b><font color=\"white\">App MD</b></font></span><span style=\"float:right;\"><font color=\"white\" size=2>v"+System.getProperty("AppMD.VERSION")+"</font></span> "
 			+n+ "	</div> "
@@ -208,6 +219,7 @@ public class Helper {
 			+n+ "			</div> "
 			+n+ "		</div>&nbsp;&nbsp;&nbsp; "
 			+n+ "		<a href=\"help.html\" class=\"right\">help</a> "
+//			+n+ "	</div> "
 			+n+ "	</div> ";
 
     public static String getHeader(){

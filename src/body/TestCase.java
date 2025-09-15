@@ -162,9 +162,9 @@ public class TestCase implements Runnable{
 		}
 		if (parent != null)	parent.result.put(a.toString(), rtn);
 		if (cl!=null) {
-			System.out.println("Test " + a.toString() + " Decrementing Countdown");
+			log.debug("Test " + a.toString() + " Decrementing Countdown");
 			cl.countDown();
-			System.out.println(cl.toString());
+			log.debug(cl.toString());
 		}
 	}
 	

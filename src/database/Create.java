@@ -31,7 +31,7 @@ public class Create {
 					sql += line;
 				}
 				if (sql.endsWith(";")){
-					System.out.println("running build statement:" + System.getProperty("line.separator") + "  " + sql);
+					log.debug("running build statement:" + System.getProperty("line.separator") + "  " + sql);
 					try {
 						Statement stmt = c.createStatement();
 						stmt.executeUpdate(sql);

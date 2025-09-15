@@ -155,3 +155,62 @@ CREATE TABLE ON_CALL_SCHEDULE (
 	ROLE varchar(20) not null, 
 	primary key (PERSON_ID, START_TIME, END_TIME)
 );
+
+#
+## V4.0 with Claude assistance on charts
+#
+# Enhanced Database Schema - Add these tables to your existing build.sql
+
+# Table to store response times for each test execution
+drop table response_times;
+drop table app_groups;
+drop table app_group_mapping;
+
+CREATE TABLE RESPONSE_TIMES (
+    ID INTEGER AUTO_INCREMENT PRIMARY KEY,
+    TEST_NAME varchar(50) NOT NULL,
+    SERVER_NAME varchar(100) NOT NULL,
+    TEST_TIMESTAMP TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    RESPONSE_TIME_MS INTEGER NOT NULL,
+    TEST_STATUS varchar(20) NOT NULL,
+    ERROR_MESSAGE varchar(1000),
+    CONSTRAINT fk_TestName FOREIGN KEY (TEST_NAME) REFERENCES APP_TEST(TEST_NAME)
+);
+
+# Index for better query performance
+CREATE INDEX idx_response_times_test_name ON RESPONSE_TIMES(TEST_NAME);
+CREATE INDEX idx_response_times_server ON RESPONSE_TIMES(SERVER_NAME);
+CREATE INDEX idx_response_times_timestamp ON RESPONSE_TIMES(TEST_TIMESTAMP);
+
+# Table to store application groups for filtering
+CREATE TABLE APP_GROUPS (
+    GROUP_ID INTEGER AUTO_INCREMENT PRIMARY KEY NOT NULL,
+    GROUP_NAME varchar(100) NOT NULL UNIQUE,
+    DESCRIPTION varchar(500)
+);
+
+# Table to map applications to groups
+CREATE TABLE APP_GROUP_MAPPING (
+    TEST_NAME varchar(50) NOT NULL,
+    GROUP_ID INTEGER NOT NULL,
+    PRIMARY KEY (TEST_NAME, GROUP_ID),
+    FOREIGN KEY (TEST_NAME) REFERENCES APP_TEST(TEST_NAME),
+    FOREIGN KEY (GROUP_ID) REFERENCES APP_GROUPS(GROUP_ID)
+);
+
+# Sample data for testing
+INSERT INTO APP_GROUPS (Group_ID, GROUP_NAME, DESCRIPTION) VALUES
+(1, 'Web Services', 'HTTP/HTTPS web service tests'),
+(2, 'Database Services', 'Database connectivity tests'),
+(3, 'LDAP Services', 'LDAP/LDAPS authentication tests'),
+(4, 'Critical Services', 'Mission critical applications');
+
+# Add some configuration for chart settings
+INSERT INTO MISC_DATA (DATA_NAME, DATA_VALUE, DATA_TYPE, NOTE) VALUES
+('chart.default.timerange', '24', 'text', 'Default time range for charts in hours'),
+('chart.response.threshold.warning', '5000', 'text', 'Response time warning threshold in ms'),
+('chart.response.threshold.critical', '10000', 'text', 'Response time critical threshold in ms'),
+('chart.max.datapoints', '1000', 'text', 'Maximum data points to display on chart');
+
+update version set endDate = date('now');
+insert into version (version, startDate) values ('4.0', date('now'));

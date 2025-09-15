@@ -19,7 +19,7 @@ import logging.iLogger;
 import webService.WebWrapper;
 
 public class StartHC {
-	static String version = "3.2_Claude";
+	static String version = "4.0";
 	static String dbVersion = "";
 	static String n = System.getProperty("line.separator");
 	static Logger log;
@@ -42,6 +42,7 @@ public class StartHC {
 			System.getProperties().putAll(p);
 			System.setProperty("AppMD.VERSION", Query.getVersion());
 			System.setProperty("AppMD.Startup", "TRUE");
+			System.getProperty("AppMD.background.wait", "FALSE");
 			iLogger.setProperties();
 			log = Logger.getLogger(StartHC.class);
 		}
@@ -112,9 +113,22 @@ public class StartHC {
 				Date date = new Date();
 				String runtime=dateFormat.format(date); 
 				String enabled = System.getProperty("test.auto.enabled");
+				boolean wait = Boolean.parseBoolean(System.getProperty("AppMD.background.wait"));
+				int waitCount=0;
+				while (wait) {
+					try {
+						waitCount++;
+						System.out.println("wait # " + waitCount + ": waiting 10 seconds");
+						Thread.sleep(10000);
+					} catch (InterruptedException e) {
+						// TODO Auto-generated catch block
+						log.error("Error attempting to wait for background unlock", e);
+					}
+				}
 				if (enabled != null && enabled.toLowerCase().equals("true")){
 					log.info("Running scheduled test at " + runtime);
 					TestRunner tr = new TestRunner(true, true);
+					System.getProperty("AppMD.background.wait", "TRUE");
 					tr.test();
 				}
 				else {

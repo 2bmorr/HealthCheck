@@ -14,6 +14,7 @@ import database.Query;
 
 public class Settings {
 	static HashMap<String, String[]> props = new HashMap<String, String[]>();
+	private Logger log = Logger.getLogger(this.getClass());
 	public Settings() {
 		props = Query.getProperties();
 	}
@@ -78,7 +79,7 @@ public class Settings {
 				e.printStackTrace();
 			}
 			if (rtn = false) {
-				System.out.println("Error executing update " + sql);
+				log.error("Error executing update " + sql);
 				break;
 			}
 		}

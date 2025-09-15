@@ -6,7 +6,10 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.HashMap;
 
+import org.apache.log4j.Logger;
+
 public class Oracle {
+	Logger log = Logger.getLogger(Oracle.class);
 	private String connectString;
 	private String connectUser;
 	private String connectPass;
@@ -25,8 +28,7 @@ public class Oracle {
 	    	    c = DriverManager.getConnection(connectString,connectUser,connectPass);
 	    	    success = true;
 	    	  } catch ( Exception e ) {
-	    	    System.out.println( e.getClass().getName() + ": " + e.getMessage() );
-	    	    e.printStackTrace();
+	    	    log.error( e.getClass().getName() + ": " + e.getMessage(), e );
 	    	  }
 	    	  return success;
 	      } 
@@ -35,10 +37,8 @@ public class Oracle {
 	    	  try {
 				r = c.createStatement().executeQuery(sql);
 			} catch (SQLException e) {
-				System.out.println("Error executing SQL:");
-				System.out.println(sql);
-				e.printStackTrace();
-				System.exit(2);
+				log.error("Error executing SQL: \n" + sql, e);
+				//System.exit(2);
 			}
 	      }
 	      public String[] next(){
@@ -52,8 +52,8 @@ public class Oracle {
 					  }
 				  }
 				} catch (SQLException e) {
-					e.printStackTrace();
-					System.exit(2);
+					log.error("Error getting next value!", e);
+					//System.exit(2);
 				}
 			  return rtn;
 	      }

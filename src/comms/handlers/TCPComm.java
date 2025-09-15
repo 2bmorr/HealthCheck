@@ -52,7 +52,7 @@ public class TCPComm implements Runnable{
 //			System.out.println("message sent");
 			int count = 0;
 			while (!in.ready()){
-				System.out.print("");
+				//System.out.print("");
 				try {
 					Thread.sleep(1000);
 				} catch (InterruptedException e) {

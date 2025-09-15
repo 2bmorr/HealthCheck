@@ -36,6 +36,7 @@ public class SQLQueue {
 	}
 	
 	public void process(){
+		System.getProperty("AppMD.background.wait", "TRUE");
 		Connection c = Connect.getConnection();
 		log.info("Executing " + this.queue.size() + " sql statements");
 		
@@ -64,13 +65,13 @@ public class SQLQueue {
 							ps.setString(i + 1, params[i].toString());
 						}
 					}
-					System.out.println("Executing " + command.getSql());
+					log.debug("Executing " + command.getSql());
 					ps.execute();
 					ps.close();
 				} else {
 					// Use regular statement for simple SQL
 					Statement s = c.createStatement();
-					System.out.println("Executing " + command.getSql());
+					log.debug("Executing " + command.getSql());
 					s.execute(command.getSql());
 					s.close();
 				}
@@ -81,8 +82,10 @@ public class SQLQueue {
 		
 		try {
 			c.close();
+			System.getProperty("AppMD.background.wait", "FALSE");
 		} catch (SQLException e) {
 			log.error("Error closing database connection", e);
+			System.getProperty("AppMD.background.wait", "FALSE");
 		}
 	}
 	

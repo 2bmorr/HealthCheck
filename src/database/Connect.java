@@ -122,7 +122,7 @@ public class Connect {
 					//System.out.println(line);
 					if (line.contains("STRINGDECODE")){
 						StringBuilder sb = new StringBuilder();
-						System.out.print("REFORMATTED: ");
+						//System.out.print("REFORMATTED: ");
 						String splitString="STRINGDECODE\\(";
 						String[] lineSplit = line.split(splitString);
 						char[] charline = lineSplit[1].toCharArray();

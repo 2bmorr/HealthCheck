@@ -293,7 +293,7 @@ public class Application {
 			a.put("PORTS", ports);
 		}
 		if (null == a.get("WARN")) {
-			System.out.println(a.get("WARN"));
+			//System.out.println(a.get("WARN"));
 			Create.execute("alter table APP_TEST add column TEST_SEND_WARN boolean not null default false");
 		}
 		return a;

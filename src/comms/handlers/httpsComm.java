@@ -172,7 +172,7 @@ public class httpsComm {
 			// Record response time to database using enhanced SQLQueue
 			recordResponseTime(testName, extractServerName(url), duration, status, errorMsg);
 			
-			System.out.println("test took " + duration + " milliseconds");
+			//System.out.println("test took " + duration + " milliseconds");
 		}
 		
 		return result;
@@ -292,7 +292,7 @@ public class httpsComm {
 			}
 			
 		} catch (Exception e) {
-			e.printStackTrace();
+			log.error("Error in test case: " + testName, e);
 			status = "FAILED";
 			result = "An error occurred";
 			errorMsg = e.getMessage();
